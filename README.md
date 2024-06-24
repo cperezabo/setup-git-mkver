@@ -7,7 +7,7 @@ This action downloads and installs [git-mkver](https://idc101.github.io/git-mkve
 # Usage
 
 ```yaml
-- uses: cperezabo/setup-git-mkver@v1
+- uses: cperezabo/setup-git-mkver@v1.2.0
   with:
     # Force specific git-mkver version. Default: latest
     version: "1.2.0"
