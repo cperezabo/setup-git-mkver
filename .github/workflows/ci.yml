@@ -42,15 +42,3 @@ jobs:
           VERSION=$(curl -s https://api.github.com/repos/idc101/git-mkver/releases/latest | jq -r '.tag_name |= (sub("v";"")) | .tag_name')
           [[ $(git mkver | grep -o "$VERSION") == "$VERSION" ]] || exit 1
         shell: bash
-  tag:
-    needs: test
-    runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/master'
-    steps:
-      - uses: actions/checkout@v3
-        with:
-          fetch-depth: 0
-      - uses: fregante/setup-git-user@v1
-      - uses: ./
-      - run: git mkver tag
-      - run: git push origin --tags

@@ -1,0 +1,43 @@
+name: Release
+on: workflow_dispatch
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/master'
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: fregante/setup-git-user@v2
+
+      - uses: ./
+
+      - name: Get the next version from the conventional commits
+        id: version
+        run: |
+          TAG=$(git mkver next --tag-prefix)
+          echo "tag=$TAG" | tee -a "$GITHUB_OUTPUT"
+          echo "major-tag=${TAG%%.*}" | tee -a "$GITHUB_OUTPUT"
+
+      - name: Tag the version
+        run: |
+          git mkver tag
+          git push origin "$TAG"
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+
+      - name: Move the major tag to the version
+        run: |
+          git tag --force "$MAJOR_TAG"
+          git push --force origin "$MAJOR_TAG"
+        env:
+          MAJOR_TAG: ${{ steps.version.outputs.major-tag }}
+
+      - name: Create the draft release
+        run: gh release create "$TAG" --draft --generate-notes
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
