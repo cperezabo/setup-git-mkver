@@ -39,6 +39,8 @@ jobs:
         uses: ./
       - name: Assert that latest version is installed
         run: |
-          VERSION=$(curl -s https://api.github.com/repos/idc101/git-mkver/releases/latest | jq -r '.tag_name |= (sub("v";"")) | .tag_name')
+          VERSION=$(curl -s -H "Authorization: Bearer $GITHUB_TOKEN" https://api.github.com/repos/idc101/git-mkver/releases/latest | jq -r '.tag_name |= (sub("v";"")) | .tag_name')
           [[ $(git mkver | grep -o "$VERSION") == "$VERSION" ]] || exit 1
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         shell: bash

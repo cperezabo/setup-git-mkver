@@ -13,7 +13,7 @@ runs:
   steps:
     - run: |
         if [[ "$VERSION" == "latest" ]]; then
-          VERSION=$(curl -s https://api.github.com/repos/idc101/git-mkver/releases/latest | jq -r '.tag_name |= (sub("v";"")) | .tag_name')
+          VERSION=$(curl -s -H "Authorization: Bearer $GITHUB_TOKEN" https://api.github.com/repos/idc101/git-mkver/releases/latest | jq -r '.tag_name |= (sub("v";"")) | .tag_name')
         fi
 
         GIT_MKVER_DIR="$HOME/.git-mkver"
@@ -69,6 +69,7 @@ runs:
         fi
       env:
         VERSION: ${{ inputs.version }}
+        GITHUB_TOKEN: ${{ github.token }}
       shell: bash
 
     - run: echo "${HOME}/.git-mkver/bin" >> $GITHUB_PATH
