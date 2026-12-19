@@ -5,17 +5,35 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-20.04, ubuntu-latest, windows-2019]
+        os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - name: Setup specific version (specially one prior to v1.3.0)
+        if: ${{ runner.os != 'macOS' }}
         uses: ./
         with:
           version: "1.2.2"
       - name: Assert that specific version is installed
+        if: ${{ runner.os != 'macOS' }}
         run: |
           [[ $(git mkver | grep -o "1.2.2") == "1.2.2" ]] || exit 1
+        shell: bash
+      - name: Setup v1.3.0
+        uses: ./
+        with:
+          version: "1.3.0"
+      - name: Assert that v1.3.0 is installed
+        run: |
+          [[ $(git mkver | grep -o "1.3.0") == "1.3.0" ]] || exit 1
+        shell: bash
+      - name: Setup v2.0.0
+        uses: ./
+        with:
+          version: "2.0.0"
+      - name: Assert that v2.0.0 is installed
+        run: |
+          [[ $(git mkver | grep -o "2.0.0") == "2.0.0" ]] || exit 1
         shell: bash
       - name: Setup latest git-mkver version
         uses: ./
@@ -26,7 +44,7 @@ jobs:
         shell: bash
   tag:
     needs: test
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/master'
     steps:
       - uses: actions/checkout@v3
